@@ -12,12 +12,18 @@ const trendTone: Record<Trend, string> = {
 
 export function MarketCard({ items }: { items: MarketSignal[] }) {
   return (
-    <SectionCard title="Market Demand" subtitle="Export destination demand">
-      <div className="space-y-3">
-        {items.map((m) => (
-          <MarketRow key={m.market} signal={m} />
-        ))}
-      </div>
+    <SectionCard title="Market examples" subtitle="Illustrative mandi prices and demand scores — not current market quotes.">
+      {items.length === 0 ? (
+        <p className="rounded-md border border-dashed px-3 py-6 text-center text-sm text-muted-foreground">
+          No sample market records are available.
+        </p>
+      ) : (
+        <div className="space-y-3">
+          {items.map((m) => (
+            <MarketRow key={m.market} signal={m} />
+          ))}
+        </div>
+      )}
     </SectionCard>
   );
 }
@@ -25,15 +31,15 @@ export function MarketCard({ items }: { items: MarketSignal[] }) {
 function MarketRow({ signal }: { signal: MarketSignal }) {
   const Icon = trendIcon[signal.trend];
   return (
-    <div className="flex items-center justify-between text-sm">
-      <div>
+    <div className="grid grid-cols-1 gap-2 border-b pb-3 text-sm last:border-0 last:pb-0 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+      <div className="min-w-0">
         <div className="font-medium">{signal.market}</div>
-        <div className="text-xs text-muted-foreground">{signal.price}</div>
+        <div className="text-xs text-muted-foreground">Example price: {signal.price} · illustrative</div>
       </div>
-      <div className="flex items-center gap-3">
-        <ProgressBar value={signal.demand} tone="ai" className="w-24" />
-        <span className="text-xs w-8 text-right tabular-nums">{signal.demand}</span>
-        <Icon className={"h-4 w-4 " + trendTone[signal.trend]} />
+      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        <span>Example demand score: {signal.demand}</span>
+        <ProgressBar value={signal.demand} tone="ai" className="w-20" />
+        <Icon className={"h-4 w-4 " + trendTone[signal.trend]} aria-label={`Sample trend ${signal.trend}`} />
       </div>
     </div>
   );

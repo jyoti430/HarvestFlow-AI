@@ -6,11 +6,11 @@ import type { StorageFacility } from "@/types";
 
 export function StorageCard({ items }: { items: StorageFacility[] }) {
   return (
-    <SectionCard title="Cold Storage Utilization" subtitle="Live capacity across regional facilities">
+    <SectionCard title="Storage examples" subtitle="Sample facility figures only — capacity is not verified live availability.">
       {items.length === 0 ? (
         <div className="flex min-h-24 items-center justify-center gap-2 rounded-md border border-dashed px-3 py-6 text-sm text-muted-foreground">
           <Warehouse className="h-4 w-4" />
-          <span>No cold storage available</span>
+          <span>No sample facility records for this region.</span>
         </div>
       ) : (
         <div className="space-y-4">
@@ -27,10 +27,10 @@ function StorageRow({ facility }: { facility: StorageFacility }) {
   const pct = Math.round((facility.used / facility.capacity) * 100);
   return (
     <div>
-      <div className="flex items-center justify-between text-xs mb-1.5">
-        <span className="font-medium text-foreground">{facility.facility}</span>
+      <div className="mb-1.5 flex flex-col gap-1 text-xs sm:flex-row sm:items-center sm:justify-between">
+        <span className="font-medium text-foreground">{facility.facility} · Sample</span>
         <span className="text-muted-foreground tabular-nums">
-          {facility.used} / {facility.capacity} t · {facility.temp}°C
+          Example figures: {facility.used} / {facility.capacity} t · {facility.temp}°C
         </span>
       </div>
       <ProgressBar value={pct} tone={capacityTone(pct)} />

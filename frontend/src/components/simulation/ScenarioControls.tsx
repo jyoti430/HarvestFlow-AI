@@ -19,7 +19,7 @@ const controls: readonly ControlSpec[] = [
   { key: "humidity", label: "Humidity", min: 20, max: 95, step: 1, unit: "%" },
   { key: "rain", label: "Rain Probability", min: 0, max: 100, step: 1, unit: "%" },
   { key: "truckDelay", label: "Truck Delay", min: 0, max: 240, step: 5, unit: " min" },
-  { key: "storageAvail", label: "Storage Availability", min: 0, max: 100, step: 1, unit: "%" },
+  { key: "storageAvail", label: "Free Storage Capacity", min: 0, max: 100, step: 1, unit: "%" },
   { key: "marketDemand", label: "Market Demand", min: 0, max: 100, step: 1, unit: "%" },
 ];
 

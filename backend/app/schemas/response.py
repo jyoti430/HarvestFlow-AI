@@ -41,13 +41,18 @@ class DecisionResponse(BaseModel):
     confidence: int = Field(..., ge=0, le=100)
     priority: Priority
     reasoning: list[str] = Field(..., min_length=1)
-    estimated_revenue_gain: float = Field(..., ge=0, description="Estimated percentage gain")
-    estimated_spoilage_reduction: float = Field(
-        ..., ge=0, description="Estimated percentage reduction"
+    estimated_revenue_gain: float | None = Field(
+        default=None, ge=0, description="Unavailable: no monetary baseline is available."
     )
-    estimated_carbon_reduction: float = Field(
-        ..., ge=0, description="Estimated percentage reduction"
+    estimated_spoilage_reduction: float | None = Field(
+        default=None, ge=0, description="Unavailable: no measured baseline is available."
     )
+    estimated_carbon_reduction: float | None = Field(
+        default=None, ge=0, description="Unavailable: route emissions are not modeled."
+    )
+    market_opportunity_score: float = Field(..., ge=0, le=100)
+    spoilage_risk_score: float = Field(..., ge=0, le=100)
+    carbon_estimate: str
 
 
 class DecisionScores(BaseModel):

@@ -24,6 +24,7 @@ class WeatherReadingResponse(BaseModel):
     humidity: int = Field(..., ge=0, le=100)
     rain: int = Field(..., ge=0, le=100)
     risk: Literal["low", "moderate", "high"]
+    source: Literal["live", "sample"] = "sample"
 
 
 class StorageFacilityResponse(BaseModel):

@@ -19,9 +19,12 @@ interface BackendDecisionResponse {
   confidence: number;
   priority: "Critical" | "High" | "Medium" | "Low";
   reasoning: string[];
-  estimated_revenue_gain: number;
-  estimated_spoilage_reduction: number;
-  estimated_carbon_reduction: number;
+  estimated_revenue_gain: number | null;
+  estimated_spoilage_reduction: number | null;
+  estimated_carbon_reduction: number | null;
+  market_opportunity_score: number;
+  spoilage_risk_score: number;
+  carbon_estimate: string;
 }
 
 interface BackendDecisionRequest {
@@ -31,6 +34,7 @@ interface BackendDecisionRequest {
   origin: string;
   target_market: string;
   harvest_date: string;
+  storage_preference: string;
   storage_available: boolean;
   storage_utilization: number;
   distance_to_storage_km: number;
@@ -50,6 +54,7 @@ function toBackendRequest(inputs: DecisionInputs): BackendDecisionRequest {
     origin: inputs.origin,
     target_market: inputs.destination,
     harvest_date: inputs.harvestDate,
+    storage_preference: inputs.storagePreference,
     storage_available: inputs.storageAvailable,
     storage_utilization: inputs.storageUtilization,
     distance_to_storage_km: inputs.distanceToStorageKm,
@@ -81,9 +86,9 @@ function toOptimizeResponse(response: BackendDecisionResponse): OptimizeResponse
       storage: response.storage,
       market: response.destination,
       confidence: response.confidence,
-      revenue: `+${response.estimated_revenue_gain}%`,
-      spoilage: `-${response.estimated_spoilage_reduction}%`,
-      carbon: `-${response.estimated_carbon_reduction}%`,
+      revenue: `${response.market_opportunity_score}/100 opportunity score`,
+      spoilage: `${response.spoilage_risk_score}/100 modeled risk`,
+      carbon: response.carbon_estimate,
       reasoning: response.reasoning.join(" "),
     },
     timeline: toTimeline(response.reasoning),

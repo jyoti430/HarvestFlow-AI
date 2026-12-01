@@ -11,11 +11,11 @@ const statusTone: Record<TransportStatus, Tone> = {
 
 export function TransportCard({ items }: { items: TransportLeg[] }) {
   return (
-    <SectionCard title="Transport Status" subtitle="Active reefer & dispatch fleet">
+    <SectionCard title="Transport examples" subtitle="Simulated records only — no live fleet availability or tracking.">
       {items.length === 0 ? (
         <div className="flex min-h-24 items-center justify-center gap-2 rounded-md border border-dashed px-3 py-6 text-sm text-muted-foreground">
           <Truck className="h-4 w-4" />
-          <span>No active transport</span>
+          <span>No sample transport records for this region.</span>
         </div>
       ) : (
         <div className="space-y-3">
@@ -30,7 +30,7 @@ export function TransportCard({ items }: { items: TransportLeg[] }) {
 
 function TransportRow({ leg }: { leg: TransportLeg }) {
   return (
-    <div className="flex items-center gap-3 text-sm">
+    <div className="flex flex-col gap-2 rounded-md border p-3 text-sm sm:flex-row sm:items-center sm:gap-3">
       <div className="h-8 w-8 rounded-md bg-muted flex items-center justify-center shrink-0">
         <Truck className="h-4 w-4 text-muted-foreground" />
       </div>
@@ -41,8 +41,8 @@ function TransportRow({ leg }: { leg: TransportLeg }) {
         </div>
       </div>
       <div className="text-right">
-        <StatusBadge label={leg.status} tone={statusTone[leg.status]} />
-        <div className="text-xs text-muted-foreground mt-0.5">ETA {leg.eta}</div>
+        <StatusBadge label={`Sample · ${leg.status}`} tone={statusTone[leg.status]} />
+        <div className="mt-0.5 text-xs text-muted-foreground">Example ETA {leg.eta}</div>
       </div>
     </div>
   );

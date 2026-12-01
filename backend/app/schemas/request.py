@@ -17,7 +17,7 @@ class MarketDemand(str, Enum):
 class DecisionRequest(BaseModel):
     """Operational information required to generate a directive."""
 
-    model_config = ConfigDict(str_strip_whitespace=True)
+    model_config = ConfigDict(str_strip_whitespace=True, allow_inf_nan=False)
 
     crop: str = Field(..., min_length=1, max_length=100, examples=["Tomato"])
     quantity: float = Field(..., gt=0, examples=[10])
@@ -27,6 +27,9 @@ class DecisionRequest(BaseModel):
         ..., min_length=1, max_length=200, examples=["Singapore Fresh Produce Hub"]
     )
     harvest_date: date = Field(..., examples=["2026-07-30"])
+    storage_preference: str = Field(
+        default="Auto-assign (recommended)", min_length=1, max_length=150
+    )
     temperature: float | None = Field(
         default=None,
         ge=-50,

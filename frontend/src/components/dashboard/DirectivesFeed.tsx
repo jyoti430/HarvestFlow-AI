@@ -1,4 +1,4 @@
-import { Sparkles } from "lucide-react";
+import { ClipboardCheck } from "lucide-react";
 import { SectionCard } from "@/components/common/SectionCard";
 import { StatusBadge } from "@/components/common/StatusBadge";
 import type { Directive, DirectiveStatus, Tone } from "@/types";
@@ -12,18 +12,13 @@ const statusTone: Record<DirectiveStatus, Tone> = {
 export function DirectivesFeed({ items }: { items: Directive[] }) {
   return (
     <SectionCard
-      title="Recent AI Directives"
-      subtitle="Auto-generated operational recommendations"
-      action={
-        <span className="inline-flex items-center gap-1.5 text-[11px] text-ai font-medium">
-          <Sparkles className="h-3 w-3" /> AI live
-        </span>
-      }
+      title="Recommendation examples"
+      subtitle="Sample records; generated recommendations appear in the Decision Engine."
     >
       {items.length === 0 ? (
         <div className="flex min-h-24 items-center justify-center gap-2 rounded-md border border-dashed px-3 py-6 text-sm text-muted-foreground">
-          <Sparkles className="h-4 w-4" />
-          <span>No active AI directives</span>
+          <ClipboardCheck className="h-4 w-4" />
+          <span>No sample recommendations for this region.</span>
         </div>
       ) : (
         <div className="divide-y">
@@ -46,18 +41,10 @@ function DirectiveRow({ directive }: { directive: Directive }) {
         <div className="flex items-center gap-2 flex-wrap">
           <span className="text-sm font-medium">{directive.crop}</span>
           <span className="text-[11px] text-muted-foreground">· {directive.region}</span>
-          <StatusBadge label={directive.status} tone={statusTone[directive.status]} className="ml-auto" />
+          <StatusBadge label={`Sample · ${directive.status}`} tone={statusTone[directive.status]} className="ml-auto" />
         </div>
         <p className="text-xs text-muted-foreground mt-1">{directive.action}</p>
-        <div className="flex items-center gap-4 mt-2 text-[11px] text-muted-foreground flex-wrap">
-          <span>
-            Confidence <span className="text-foreground font-medium">{directive.confidence}%</span>
-          </span>
-          <span>
-            Impact <span className="text-primary font-medium">{directive.impact}</span>
-          </span>
-          <span className="ml-auto">{directive.time}</span>
-        </div>
+        <p className="mt-2 text-[11px] font-medium text-muted-foreground">Illustrative recommendation · not a saved farmer decision</p>
       </div>
     </div>
   );

@@ -5,38 +5,35 @@ from app.schemas.simulation import SimulationRequest, SimulationResponse
 
 
 class SimulationService:
-    """Calculate operational directives from frontend simulation controls."""
+    """Calculate heuristic risk and routing guidance from scenario controls."""
 
     def run(self, scenario: SimulationRequest) -> SimulationResponse:
-        """Return a deterministic India-to-Singapore operational recommendation."""
-        stress = (
-            (scenario.temperature - 20) * 0.6
-            + (scenario.humidity - 60) * 0.2
-            + scenario.rain * 0.15
-            + scenario.truckDelay * 0.1
-            - scenario.storageAvail * 0.15
-            - scenario.marketDemand * 0.2
-        )
-        confidence = self._clamp(round(94 - stress * 0.6), 52, 98)
-        expected_revenue = max(2, round(24 - stress * 0.25))
-        spoilage_risk = self._clamp(round(18 + stress * 0.5), 6, 48)
-        carbon_impact = max(0.3, round(2.1 - stress * 0.02, 1))
+        """Return a deterministic risk estimate and recommendations.
 
-        action, market = self._recommend_route(stress, scenario.marketDemand)
-        priority = self._priority_for_confidence(confidence)
-        harvest_time = (
-            "Tomorrow 04:30 - 06:00" if scenario.temperature > 28 else "Tomorrow 05:30 - 07:00"
+        Inputs are percentages except truckDelay (minutes). Storage availability means
+        free capacity, not utilization. The market opportunity score is relative, not
+        currency. Revenue and carbon estimates remain unavailable without baselines.
+        """
+        temperature_risk = self._scale(scenario.temperature, 20, 40)
+        humidity_risk = self._scale(scenario.humidity, 60, 100)
+        # The frontend slider sends minutes. Six hours (360 minutes) reaches max risk.
+        delay_risk = self._scale(scenario.truckDelay, 0, 360)
+        storage_pressure = 100 - scenario.storageAvail
+        spoilage_risk = round(
+            temperature_risk * 0.30
+            + humidity_risk * 0.15
+            + scenario.rain * 0.15
+            + delay_risk * 0.25
+            + storage_pressure * 0.15
         )
-        truck = (
-            "Container RF-121 - Reefer 14t - 2C (rerouted)"
-            if scenario.truckDelay > 90
-            else "Container RF-118 - Reefer 14t - 2C"
-        )
-        storage = (
-            "Nashik Cold Storage Hub - Bay 04"
-            if scenario.storageAvail > 40
-            else "Pune Export Packhouse - Bay 02"
-        )
+
+        confidence = self._clamp(round(70 + abs(spoilage_risk - 50) * 0.55), 70, 98)
+        market_opportunity = round(scenario.marketDemand * (1 - spoilage_risk / 125))
+        action, market = self._recommend_route(spoilage_risk, scenario.marketDemand)
+        priority = self._priority_for_risk(spoilage_risk)
+        harvest_time = "Prioritize the earliest suitable harvest window" if spoilage_risk >= 50 else "Follow the planned harvest window"
+        truck = "Prioritize refrigerated transport" if spoilage_risk >= 35 else "Assign a suitable available carrier"
+        storage = "Confirm partner cold-storage capacity" if scenario.storageAvail < 15 else "Use available cold storage"
 
         return SimulationResponse(
             action=action,
@@ -46,29 +43,36 @@ class SimulationService:
             storage=storage,
             market=market,
             confidence=confidence,
-            revenue=f"+${expected_revenue * 1000:,}",
-            spoilage=f"-{100 - spoilage_risk}%",
-            carbon=f"-{carbon_impact} t CO2e",
+            revenue="Not estimated (crop prices and shipment valuation are unavailable)",
+            spoilage=f"{spoilage_risk}% modeled risk",
+            carbon="Not estimated (route emissions data is unavailable)",
             reasoning=(
-                "Simulation balances weather stress, transport reliability, cold-storage "
-                "headroom, and Singapore market demand for the selected export workflow."
+                f"Heuristic spoilage risk {spoilage_risk}/100 combines temperature "
+                f"({temperature_risk:.0f}/100), humidity ({humidity_risk:.0f}/100), "
+                f"rain ({scenario.rain:.0f}/100), truck delay ({delay_risk:.0f}/100), "
+                f"and storage pressure ({storage_pressure:.0f}/100) using 30/15/15/25/15 "
+                "percent weights. Demand affects market choice and opportunity score. "
+                "Confidence is a heuristic indicator, not a calibrated probability."
             ),
-            expected_revenue=expected_revenue,
+            market_opportunity_score=market_opportunity,
             spoilage_risk=spoilage_risk,
-            carbon_impact=carbon_impact,
+            revenue_estimate=None,
+            revenue_estimate_reason="Crop prices and a shipment valuation baseline are unavailable.",
+            carbon_impact=None,
+            carbon_estimate_reason="Route distance, transport mode, fuel, and emissions factors are unavailable.",
         )
 
     @staticmethod
-    def _recommend_route(stress: float, market_demand: float) -> tuple[str, str]:
-        """Select an India-to-Singapore route based on stress and demand."""
-        if stress > 30:
+    def _recommend_route(risk: float, market_demand: float) -> tuple[str, str]:
+        """Choose a market channel from scenario risk and relative demand."""
+        if risk >= 70:
             return (
-                "Delay harvest 24h, pre-cool at packhouse, and hold market entry",
+                "Expedite harvest, pre-cool at packhouse, and use the domestic contingency channel",
                 "Mumbai APMC - domestic contingency channel",
             )
-        if stress > 10:
+        if risk >= 40:
             return (
-                "Split shipment, dispatch Container RF-118, and protect cold chain",
+                "Split shipment, prioritize refrigerated transport, and protect the cold chain",
                 "Changi Cold Logistics - refrigerated intake",
             )
         if market_demand > 75:
@@ -82,15 +86,20 @@ class SimulationService:
         )
 
     @staticmethod
-    def _priority_for_confidence(confidence: int) -> Priority:
-        """Map simulation confidence to the public priority level."""
-        if confidence >= 95:
+    def _priority_for_risk(risk: int) -> Priority:
+        """Map modeled spoilage risk to an urgency level."""
+        if risk >= 80:
             return Priority.CRITICAL
-        if confidence >= 90:
+        if risk >= 60:
             return Priority.HIGH
-        if confidence >= 75:
+        if risk >= 35:
             return Priority.MEDIUM
         return Priority.LOW
+
+    @staticmethod
+    def _scale(value: float, low: float, high: float) -> float:
+        """Map an operational input into a bounded 0-100 risk contribution."""
+        return max(0, min(100, (value - low) / (high - low) * 100))
 
     @staticmethod
     def _clamp(value: int, minimum: int, maximum: int) -> int:

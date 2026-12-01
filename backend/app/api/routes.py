@@ -11,7 +11,7 @@ from app.schemas.simulation import SimulationRequest, SimulationResponse
 from app.services.dashboard_service import DashboardService
 from app.services.impact_service import ImpactService
 from app.services.simulation_service import SimulationService
-from app.services.weather_service import WeatherService
+from app.services.weather_service import WeatherService, resolve_decision_weather
 
 router = APIRouter()
 weather_service = WeatherService()
@@ -74,9 +74,14 @@ def run_simulation(scenario: SimulationRequest) -> SimulationResponse:
     summary="Generate an operational AI directive",
 )
 async def create_decision(request: DecisionRequest) -> DecisionResponse:
-    """Fetch origin weather and generate a deterministic operational directive."""
-    weather = await weather_service.get_current_weather(request.origin)
-    enriched_request = request.model_copy(
-        update={"temperature": weather.temperature, "humidity": weather.humidity}
-    )
-    return generate_directive(enriched_request)
+    """Use explicit weather overrides when supplied, otherwise fetch origin weather."""
+    has_manual_weather = request.temperature is not None and request.humidity is not None
+    weather = None if has_manual_weather else await weather_service.get_current_weather(request.origin)
+    enriched_request, weather_source = resolve_decision_weather(request, weather)
+    response = generate_directive(enriched_request)
+    weather_note = {
+        "manual": "Weather inputs were supplied manually.",
+        "fallback": "Weather provider was unavailable; fallback readings (30°C and 60% humidity) were used.",
+        "live": "Weather inputs came from the live Open-Meteo reading for the origin.",
+    }[weather_source]
+    return response.model_copy(update={"reasoning": [weather_note, *response.reasoning]})

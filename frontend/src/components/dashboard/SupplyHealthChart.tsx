@@ -6,8 +6,8 @@ import type { HealthPoint } from "@/types";
 export function SupplyHealthChart({ data }: { data: HealthPoint[] }) {
   return (
     <SectionCard
-      title="Regional Supply Chain Health"
-      subtitle="Composite index across weather, storage, transport and market signals"
+      title="Example weekly index"
+      subtitle="Illustrative sample values; not a measured supply-chain health score."
     >
       <div className="h-56">
         <ResponsiveContainer width="100%" height="100%">

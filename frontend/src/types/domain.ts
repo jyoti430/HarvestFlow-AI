@@ -21,6 +21,7 @@ export interface WeatherReading {
   humidity: number;
   rain: number;
   risk: Risk;
+  source?: "live" | "sample";
 }
 
 export interface StorageFacility {
@@ -102,9 +103,13 @@ export interface SimulationScenario {
 }
 
 export interface SimulationResult extends DecisionDirective {
-  expectedRevenue: number;
+  expectedRevenue: null;
+  marketOpportunityScore: number;
   spoilageRisk: number;
-  carbonImpact: number;
+  revenueEstimate: number | null;
+  revenueEstimateReason: string;
+  carbonImpact: number | null;
+  carbonEstimateReason: string;
 }
 
 export interface TimelineStep {

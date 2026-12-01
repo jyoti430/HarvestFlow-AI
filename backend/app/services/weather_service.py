@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field, ValidationError
 from app.utils.constants import FALLBACK_HUMIDITY, FALLBACK_TEMPERATURE
 from app.data.dashboard_data import DASHBOARD_WEATHER_FALLBACK
 from app.schemas.dashboard import WeatherReadingResponse
+from app.schemas.request import DecisionRequest
 
 
 class WeatherData(BaseModel):
@@ -20,6 +21,22 @@ class WeatherData(BaseModel):
     humidity: float = Field(..., ge=0, le=100)
     weather_code: int
     is_fallback: bool = False
+
+
+def resolve_decision_weather(
+    request: DecisionRequest, weather: WeatherData | None
+) -> tuple[DecisionRequest, str]:
+    """Apply manual overrides and return the provenance used by a decision."""
+    if request.temperature is not None and request.humidity is not None:
+        return request, "manual"
+    if weather is None:
+        raise ValueError("Weather data is required when manual inputs are incomplete.")
+    return request.model_copy(
+        update={
+            "temperature": request.temperature if request.temperature is not None else weather.temperature,
+            "humidity": request.humidity if request.humidity is not None else weather.humidity,
+        }
+    ), "fallback" if weather.is_fallback else "live"
 
 
 class WeatherService:
@@ -146,6 +163,7 @@ class DashboardWeatherService:
             humidity=humidity,
             rain=rain_probability,
             risk=risk,
+            source="live",
         )
 
     @staticmethod

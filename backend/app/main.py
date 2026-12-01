@@ -4,6 +4,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from fastapi.encoders import jsonable_encoder
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -37,7 +38,7 @@ async def validation_exception_handler(
     """Return a consistent and readable validation error response."""
     return JSONResponse(
         status_code=422,
-        content={"detail": "Invalid request data", "errors": exc.errors()},
+        content=jsonable_encoder({"detail": "Invalid request data", "errors": exc.errors()}),
     )
 
 

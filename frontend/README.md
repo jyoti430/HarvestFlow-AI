@@ -1,29 +1,5 @@
-# Welcome to your Lovable project
+# HarvestFlow AI frontend
 
-This project was built with [Lovable](https://lovable.dev).
+React + TypeScript single-page application built with Vite and React Router. Pages call the separate FastAPI backend through service functions and TanStack Query. The public landing page is `/`; the dashboard is `/dashboard`. Login and registration routes are placeholders and do not authenticate users. For setup, API configuration, and the full request flow, see the [project README](../README.md) and [architecture guide](../docs/architecture.md).
 
-## Build with Lovable
-
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
-```
-
-## Built with
-
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
+Run `npm install` and `npm run dev` from this directory. Local API requests use the Vite proxy to `http://127.0.0.1:8000`. Application routes are `/dashboard`, `/decision-engine`, `/simulation-lab`, and `/impact`. Market, facility, transport, recommendation, impact and weekly-index panels contain labelled sample data; they do not report live operations or measured outcomes.

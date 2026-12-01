@@ -1,14 +1,14 @@
-import { DollarSign, Gauge, Leaf, ShieldCheck } from "lucide-react";
+import { Gauge, ShieldCheck, TrendingUp } from "lucide-react";
 import { MetricTile } from "@/components/common/MetricTile";
 import type { SimulationResult } from "@/types";
 
 export function SimulationMetrics({ result }: { result: SimulationResult }) {
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
       <MetricTile
-        icon={DollarSign}
-        label="Expected Revenue"
-        value={`$${(result.expectedRevenue * 1000).toLocaleString()}`}
+        icon={TrendingUp}
+        label="Market Opportunity Score"
+        value={`${result.marketOpportunityScore}/100`}
         tone="primary"
       />
       <MetricTile
@@ -18,14 +18,8 @@ export function SimulationMetrics({ result }: { result: SimulationResult }) {
         tone="critical"
       />
       <MetricTile
-        icon={Leaf}
-        label="Carbon Impact"
-        value={`−${result.carbonImpact} t`}
-        tone="primary"
-      />
-      <MetricTile
         icon={Gauge}
-        label="Confidence"
+        label="Heuristic Confidence"
         value={`${result.confidence}%`}
         tone="ai"
       />

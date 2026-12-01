@@ -1,7 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
-import { RegionProvider } from "@/contexts/RegionContext";
 
 const SIDEBAR_COLLAPSE_KEY = "harvestflow-sidebar-collapsed";
 
@@ -30,20 +29,18 @@ export function AppLayout({ children }: { children: ReactNode }) {
   };
 
   return (
-    <RegionProvider>
-      <div className="min-h-screen w-full flex bg-background text-foreground">
-        <Sidebar
-          collapsed={isCollapsed}
-          mobileOpen={isMobileOpen}
-          onCloseMobile={() => setIsMobileOpen(false)}
-        />
-        <div className="flex-1 flex flex-col min-w-0">
-          <TopBar collapsed={isCollapsed} onToggleSidebar={toggleSidebar} />
-          <main className="flex-1 overflow-auto">
-            <div className="p-4 md:p-8 max-w-[1600px] mx-auto w-full">{children}</div>
-          </main>
-        </div>
+    <div className="min-h-screen w-full flex bg-background text-foreground">
+      <Sidebar
+        collapsed={isCollapsed}
+        mobileOpen={isMobileOpen}
+        onCloseMobile={() => setIsMobileOpen(false)}
+      />
+      <div className="flex-1 flex flex-col min-w-0">
+        <TopBar collapsed={isCollapsed} onToggleSidebar={toggleSidebar} />
+        <main className="flex-1 overflow-auto">
+          <div className="p-4 md:p-8 max-w-[1600px] mx-auto w-full">{children}</div>
+        </main>
       </div>
-    </RegionProvider>
+    </div>
   );
 }

@@ -1,4 +1,4 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { LayoutDashboard, BrainCircuit, FlaskConical, TrendingUp, Sparkles, type LucideIcon } from "lucide-react";
 import { useBackendHealth } from "@/hooks/useHarvestFlow";
 
@@ -9,7 +9,7 @@ interface NavItem {
 }
 
 const nav: readonly NavItem[] = [
-  { to: "/", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/decision-engine", label: "Decision Engine", icon: BrainCircuit },
   { to: "/simulation-lab", label: "Simulation Lab", icon: FlaskConical },
   { to: "/impact", label: "Impact", icon: TrendingUp },
@@ -24,13 +24,13 @@ export function Sidebar({
   mobileOpen: boolean;
   onCloseMobile: () => void;
 }) {
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const { pathname } = useLocation();
   const { data, isError, isLoading } = useBackendHealth();
   const systemStatus = isLoading
-    ? { label: "Checking...", indicatorClass: "bg-muted-foreground/60 animate-pulse" }
+    ? { label: "Checking backend...", indicatorClass: "bg-muted-foreground/60 animate-pulse" }
     : isError || data?.status !== "healthy"
-      ? { label: "Backend Offline", indicatorClass: "bg-red-500" }
-      : { label: "Operational", indicatorClass: "bg-emerald-500" };
+      ? { label: "Backend offline", indicatorClass: "bg-red-500" }
+      : { label: "Backend online", indicatorClass: "bg-emerald-500" };
 
   return (
     <>
@@ -57,17 +57,19 @@ export function Sidebar({
             collapsed ? "flex items-center justify-center" : "px-6 flex items-center gap-2",
           ].join(" ")}
         >
-          <div className="h-8 w-8 rounded-md bg-primary flex items-center justify-center shrink-0">
-            <Sparkles className="h-4 w-4 text-primary-foreground" />
-          </div>
-          {!collapsed ? (
-            <div className="flex flex-col leading-tight">
-              <span className="text-sm font-semibold tracking-tight">HarvestFlow AI</span>
-              <span className="text-[10px] uppercase tracking-wider text-sidebar-foreground/60">
-                Decision Intelligence
-              </span>
+          <Link to="/" aria-label="HarvestFlow AI home" className="flex items-center gap-2">
+            <div className="h-8 w-8 rounded-md bg-primary flex items-center justify-center shrink-0">
+              <Sparkles className="h-4 w-4 text-primary-foreground" aria-hidden="true" />
             </div>
-          ) : null}
+            {!collapsed ? (
+              <div className="flex flex-col leading-tight">
+                <span className="text-sm font-semibold tracking-tight">HarvestFlow AI</span>
+                <span className="text-[10px] uppercase tracking-wider text-sidebar-foreground/60">
+                  Decision Support
+                </span>
+              </div>
+            ) : null}
+          </Link>
         </div>
 
         <nav className="flex-1 p-3 space-y-1">
@@ -102,7 +104,7 @@ export function Sidebar({
 function SidebarLink({ item, active, collapsed }: { item: NavItem; active: boolean; collapsed: boolean }) {
   const Icon = item.icon;
   return (
-    <Link
+    <NavLink
       to={item.to}
       title={item.label}
       className={[
@@ -116,6 +118,6 @@ function SidebarLink({ item, active, collapsed }: { item: NavItem; active: boole
       <Icon className="h-4 w-4 shrink-0" />
       {!collapsed ? <span>{item.label}</span> : null}
       {!collapsed && active ? <span className="ml-auto h-1.5 w-1.5 rounded-full bg-primary" /> : null}
-    </Link>
+    </NavLink>
   );
 }

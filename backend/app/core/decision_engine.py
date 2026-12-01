@@ -8,12 +8,16 @@ STORAGE_WEIGHT = 0.25
 MARKET_WEIGHT = 0.20
 TRANSPORT_WEIGHT = 0.15
 
-# Mock crop knowledge retained locally for the MVP; unknown crops use 7 days.
+# Illustrative shelf-life days for the MVP heuristic; values are not validated crop guidance.
+# Unknown crops use the same coarse seven-day fallback estimate.
 CROP_SHELF_LIFE_DAYS: dict[str, int] = {
     "tomato": 7,
     "strawberry": 4,
     "leafy greens": 3,
     "mango": 14,
+    "avocados": 7,
+    "french beans": 5,
+    "bananas": 7,
     "potato": 30,
     "onion": 45,
 }
@@ -53,9 +57,13 @@ def generate_directive(request: DecisionRequest) -> DecisionResponse:
         confidence=confidence,
         priority=priority,
         reasoning=timeline or ["Conditions are within the configured operating thresholds"],
-        estimated_revenue_gain=round(5 + market_score * 0.12, 1),
-        estimated_spoilage_reduction=round(spoilage_score * 0.22, 1),
-        estimated_carbon_reduction=round(3 + transport_score * 0.08, 1),
+        # No measured financial, spoilage, or emissions baselines are available.
+        estimated_revenue_gain=None,
+        estimated_spoilage_reduction=None,
+        estimated_carbon_reduction=None,
+        market_opportunity_score=round(market_score * (1 - spoilage_score / 100), 1),
+        spoilage_risk_score=spoilage_score,
+        carbon_estimate="Not estimated (route emissions data is unavailable)",
     )
 
 
@@ -150,14 +158,19 @@ def _recommendations(
 ) -> dict[str, str]:
     """Build deterministic operational recommendations from calculated scores."""
     urgent = priority in {Priority.CRITICAL, Priority.HIGH}
-    harvest_time = "Harvest immediately" if spoilage_score >= 50 else "Delay harvest until morning"
+    harvest_time = (
+        "Harvest immediately" if spoilage_score >= 50
+        else f"Follow scheduled harvest date ({request.harvest_date.isoformat()})"
+    )
     transport = (
         "Use refrigerated transport"
         if transport_score >= 50 or spoilage_score >= 50
         else "Use standard transport and monitor conditions"
     )
     storage = (
-        "Move directly to export storage"
+        f"Use requested storage: {request.storage_preference}"
+        if request.storage_available and request.storage_preference != "Auto-assign (recommended)"
+        else "Move directly to export storage"
         if request.storage_available and _is_export_market(request.target_market)
         else "Arrange nearest available cold storage"
         if not request.storage_available
