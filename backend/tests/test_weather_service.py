@@ -17,5 +17,3 @@ class DashboardWeatherTests(unittest.TestCase):
         )
         self.assertEqual(reading.source, "live")
         self.assertEqual(reading.rain, 50)
-
-\n

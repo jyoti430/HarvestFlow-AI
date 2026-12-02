@@ -57,5 +57,3 @@ class ApiContractTests(unittest.TestCase):
         self.assertIn("expectedRevenue", response_properties)
         self.assertIn("revenueEstimate", response_properties)
         self.assertIn("carbonImpact", response_properties)
-
-\n

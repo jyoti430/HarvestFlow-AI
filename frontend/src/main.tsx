@@ -6,7 +6,9 @@ import { Toaster } from "@/components/ui/sonner";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { RegionProvider } from "@/contexts/RegionContext";
 import { reportLovableError } from "@/lib/lovable-error-reporting";
-import { AuthPlaceholder } from "@/pages/AuthPlaceholder";
+import { AuthPage } from "@/pages/AuthPlaceholder";
+import { AuthProvider } from "@/contexts/AuthContext";
+import { GuestRoute, ProtectedRoute } from "@/components/auth/RouteGuards";
 import { Dashboard } from "@/pages/Dashboard";
 import { DecisionEngine } from "@/pages/DecisionEngine";
 import { Impact } from "@/pages/Impact";
@@ -103,68 +105,92 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <ErrorBoundary>
-        <RegionProvider>
-          <BrowserRouter>
-            <Routes>
-              <Route
-                element={
-                  <>
-                    <title>HarvestFlow AI — Post-harvest decision support</title>
-                    <LandingPage />
-                  </>
-                }
-                path="/"
-              />
-              <Route element={<AuthPlaceholder mode="login" />} path="/login" />
-              <Route element={<AuthPlaceholder mode="register" />} path="/register" />
-              <Route
-                element={
-                  <Page
-                    title="Dashboard — HarvestFlow AI"
-                    description="Weather information and clearly labelled planning examples."
-                  >
-                    <Dashboard />
-                  </Page>
-                }
-                path="/dashboard"
-              />
-              <Route
-                element={
-                  <Page
-                    title="Decision Engine — HarvestFlow AI"
-                    description="Rule-based directives for perishable supply-chain operations."
-                  >
-                    <DecisionEngine />
-                  </Page>
-                }
-                path="/decision-engine"
-              />
-              <Route
-                element={
-                  <Page
-                    title="Simulation Lab — HarvestFlow AI"
-                    description="Interactive scenario testing for perishable supply-chain decisions."
-                  >
-                    <SimulationLab />
-                  </Page>
-                }
-                path="/simulation-lab"
-              />
-              <Route
-                element={
-                  <Page
-                    title="Impact — HarvestFlow AI"
-                    description="Demonstration analytics for food, revenue and carbon impact."
-                  >
-                    <Impact />
-                  </Page>
-                }
-                path="/impact"
-              />
-              <Route element={<NotFound />} path="*" />
-            </Routes>
-          </BrowserRouter>
-        </RegionProvider>
+        <AuthProvider>
+          <RegionProvider>
+            <BrowserRouter>
+              <Routes>
+                <Route
+                  element={
+                    <>
+                      <title>HarvestFlow AI — Post-harvest decision support</title>
+                      <LandingPage />
+                    </>
+                  }
+                  path="/"
+                />
+                <Route
+                  element={
+                    <GuestRoute>
+                      <AuthPage mode="login" />
+                    </GuestRoute>
+                  }
+                  path="/login"
+                />
+                <Route
+                  element={
+                    <GuestRoute>
+                      <AuthPage mode="register" />
+                    </GuestRoute>
+                  }
+                  path="/register"
+                />
+                <Route
+                  element={
+                    <ProtectedRoute>
+                      <Page
+                        title="Dashboard — HarvestFlow AI"
+                        description="Weather information and clearly labelled planning examples."
+                      >
+                        <Dashboard />
+                      </Page>
+                    </ProtectedRoute>
+                  }
+                  path="/dashboard"
+                />
+                <Route
+                  element={
+                    <ProtectedRoute>
+                      <Page
+                        title="Decision Engine — HarvestFlow AI"
+                        description="Rule-based directives for perishable supply-chain operations."
+                      >
+                        <DecisionEngine />
+                      </Page>
+                    </ProtectedRoute>
+                  }
+                  path="/decision-engine"
+                />
+                <Route
+                  element={
+                    <ProtectedRoute>
+                      <Page
+                        title="Simulation Lab — HarvestFlow AI"
+                        description="Interactive scenario testing for perishable supply-chain decisions."
+                      >
+                        <SimulationLab />
+                      </Page>
+                    </ProtectedRoute>
+                  }
+                  path="/simulation-lab"
+                />
+                <Route
+                  element={
+                    <ProtectedRoute>
+                      <Page
+                        title="Impact — HarvestFlow AI"
+                        description="Demonstration analytics for food, revenue and carbon impact."
+                      >
+                        <Impact />
+                      </Page>
+                    </ProtectedRoute>
+                  }
+                  path="/impact"
+                />
+                <Route element={<NotFound />} path="*" />
+              </Routes>
+            </BrowserRouter>
+          </RegionProvider>
+        </AuthProvider>
       </ErrorBoundary>
       <Toaster />
     </QueryClientProvider>

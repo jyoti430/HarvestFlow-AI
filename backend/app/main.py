@@ -4,12 +4,15 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from fastapi.encoders import jsonable_encoder
 from dotenv import load_dotenv
 
 load_dotenv()
 
+from app.api.auth_routes import router as auth_router
 from app.api.routes import router
+from app.core.config import get_settings
+
+settings = get_settings()
 
 app = FastAPI(
     title="HarvestFlow AI Backend",
@@ -19,15 +22,10 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:8080",
-        "http://localhost:5173",
-        "https://harvest-flow-iv4g9acqt-jyoti-s-team.vercel.app",
-        "https://harvest-flow-ai.vercel.app",
-    ],
+    allow_origins=settings.frontend_origins,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type", "X-CSRF-Token"],
 )
 
 
@@ -38,8 +36,17 @@ async def validation_exception_handler(
     """Return a consistent and readable validation error response."""
     return JSONResponse(
         status_code=422,
-        content=jsonable_encoder({"detail": "Invalid request data", "errors": exc.errors()}),
+        # Pydantic's full error objects include the submitted `input`, which could
+        # contain a password. Return only structural validation details.
+        content={
+            "detail": "Invalid request data",
+            "errors": [
+                {key: error[key] for key in ("loc", "msg", "type") if key in error}
+                for error in exc.errors()
+            ],
+        },
     )
 
 
 app.include_router(router)
+app.include_router(auth_router)

@@ -11,9 +11,13 @@ React pages
   -> external weather provider or deterministic sample data
 ```
 
-The frontend is a client-rendered React SPA. React Router maps `/` to the public landing page, `/dashboard` to the application dashboard, and `/decision-engine`, `/simulation-lab`, and `/impact` to the existing application pages. `/login` and `/register` are placeholders only. The root entry provides TanStack Query, region context, and browser history routing; each application page retains the shared `AppLayout` and page metadata. A React error boundary renders a retry/home screen and preserves the existing preview error-report hook. No server rendering, server functions, route loaders, or form actions are used.
+The frontend is a client-rendered React SPA. React Router maps `/` to the public landing page, `/login` and `/register` to functional farmer forms, and `/dashboard`, `/decision-engine`, `/simulation-lab`, and `/impact` to protected application routes. Impact remains protected because it is linked from the farmer application sidebar; its charts still contain sample values. An `AuthProvider` restores the safe profile with `/api/v1/auth/me`, while reusable route guards preserve the original path, query, and fragment when sending a visitor to login. The root entry provides TanStack Query, auth and region contexts, and browser history routing; application pages retain the shared `AppLayout` and page metadata. A React error boundary renders a retry/home screen and preserves the existing preview error-report hook. No server rendering, server functions, route loaders, or form actions are used.
 
-The frontend defaults to the `/backend-api` prefix. Vite strips this prefix and forwards requests to the local FastAPI server. A deployed frontend should set `VITE_API_BASE_URL` to the backend origin. `frontend/vercel.json` provides an SPA fallback for client routes while excluding `/backend-api` requests from that fallback.
+The frontend defaults to the `/backend-api` prefix. Vite strips this prefix and forwards requests to the local FastAPI server at `http://127.0.0.1:8000`; the browser sends Origin `http://localhost:5173`. A deployed frontend sets `VITE_API_BASE_URL` to the backend origin. `frontend/vercel.json` provides an SPA fallback for client routes while excluding `/backend-api` requests from that fallback.
+
+Authentication requests always use `credentials: include`. The frontend obtains a CSRF value from `GET /api/v1/auth/csrf` and sends it in `X-CSRF-Token` for register, login, refresh, and logout. It never reads access or refresh tokens; the backend sets them in HttpOnly cookies. The API client coalesces concurrent refresh attempts and retries a protected request once, then emits a session-expired event. The provider stores only the returned profile in memory and clears TanStack Query data when the identity changes or the user logs out. Registration currently creates a session, as confirmed by the backend contract.
+
+Local development is same-origin through the Vite proxy, so HTTP cookies use `Secure=false; SameSite=Lax`. Vercel and Render are separate sites; direct cross-site API calls need `Secure=true; SameSite=None`, credentialed CORS, and the exact frontend origin. Some browsers block third-party cookies, so hosted auth has not been verified and may not persist in those browsers. A same-site custom app/API domain pair or same-origin proxy is the safer production direction; cookie settings and CORS would need to match that topology.
 
 Dashboard weather is identified per row as a live OpenWeather forecast or sample fallback. Market prices and demand scores, storage capacity, transport status and ETAs, recommendation feed entries, and the weekly supply index are illustrative sample data. Impact metrics and charts are static examples, not measured results. The dashboard does not report actual facility availability, fleet tracking, produce saved, revenue protected, or carbon reductions.
 
@@ -34,7 +38,7 @@ The crop shelf-life table in `backend/app/core/decision_engine.py` contains illu
 
 ## Data and persistence
 
-There is no database. Data under `backend/app/data/` is deterministic demonstration content. The dashboard filters some returned records client-side by region; its supply-health chart and simulation region presets are frontend constants. The Impact API is similarly static. No generated decision or simulation is saved between requests.
+PostgreSQL stores farmer accounts and refresh-session metadata through SQLAlchemy and Alembic. User passwords are Argon2id hashes; refresh tokens are stored as SHA-256 hashes, with prior hashes retained in JSONB to detect token replay. Data under `backend/app/data/` remains deterministic demonstration content. The dashboard filters some returned records client-side by region; its supply-health chart and simulation region presets are frontend constants. The Impact API is similarly static. No generated decision or simulation is saved between requests.
 
 ## External dependencies and failure modes
 
@@ -42,6 +46,7 @@ There is no database. Data under `backend/app/data/` is deterministic demonstrat
 - OpenWeather dashboard calls use a five-second timeout and five-minute process-local cache; unavailable credentials or provider/payload errors return per-region fallback values.
 - Backend validation uses Pydantic, rejects non-finite numbers, and returns HTTP 422 for invalid request bodies.
 - Frontend API requests time out after ten seconds and surface connection/status errors to existing page-level error cards.
+- Cookie authentication requires the browser to accept cookies for the API. A failed refresh clears React auth state; logout clears local state and cache even when server revocation cannot be confirmed.
 
 ## Proposal alignment and scope
 
